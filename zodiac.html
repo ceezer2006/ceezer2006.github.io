@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zodiac Finder ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#0e0c24; --bg2:#120f3d; --accent:#7c5cff; --accent2:#00e0ff; --text:#e9e9ff; --muted:#a2a2c7;
+      --card:#17143aee; --card-border:rgba(255,255,255,.08); --chip:#2a265b; --good:#29d17e; --bad:#ff6b6b;
+      --glow: 0 0 0 transparent;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--text); background: radial-gradient(1200px 1200px at 10% 10%, #1a1647 0%, transparent 60%),
+                 radial-gradient(1000px 1000px at 90% 30%, #0b2a46 0%, transparent 55%),
+                 linear-gradient(135deg, var(--bg1), var(--bg2));
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      overflow-x:hidden;
+    }
+    /* Floating orbs */
+    .orb{position:fixed; border-radius:50%; filter:blur(35px); opacity:.35; mix-blend-mode:screen; pointer-events:none}
+    .orb.o1{width:380px;height:380px;background:conic-gradient(from 180deg, #8a6cff, #00e0ff); left:-120px; top:-80px; animation:float 14s ease-in-out infinite}
+    .orb.o2{width:480px;height:480px;background:radial-gradient(circle at 30% 30%, #00e0ff, transparent 70%); right:-160px; bottom:-120px; animation:float 18s ease-in-out infinite reverse}
+    .orb.o3{width:240px;height:240px;background:radial-gradient(circle at 50% 50%, #ff8ad4, transparent 70%); left:40%; top:70%; animation:float 20s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(25px)}}
+
+    header{
+      max-width:1100px; margin:48px auto 20px; padding:0 20px; text-align:center;
+    }
+    .title{font-family:"Playfair Display", serif; font-size: clamp(32px, 6vw, 64px); letter-spacing:.5px; margin:0 0 8px}
+    .subtitle{color:var(--muted); font-size:clamp(14px, 2.5vw, 18px); margin:0 auto; max-width:720px}
+
+    .container{max-width:1100px; margin:24px auto 80px; padding:0 20px; display:grid; grid-template-columns: 1.1fr .9fr; gap:24px}
+    @media (max-width:900px){.container{grid-template-columns:1fr}}
+
+    .card{
+      background:var(--card); border:1px solid var(--card-border); backdrop-filter: blur(14px);
+      border-radius:24px; padding:24px; box-shadow: 0 10px 40px rgba(0,0,0,.3);
+    }
+    .card h2{margin:0 0 14px; font-size:22px}
+
+    .grid{display:grid; grid-template-columns: repeat(2, 1fr); gap:14px}
+    @media (max-width:520px){.grid{grid-template-columns:1fr}}
+
+    label{display:block; font-size:14px; color:var(--muted); margin:0 0 6px}
+    input, select, button{
+      width:100%; border-radius:14px; border:1px solid var(--card-border);
+      background:#201c4a; color:var(--text); padding:14px 16px; font:600 15px Inter, sans-serif;
+      outline:none; transition:.2s ease; box-shadow: inset 0 0 0 9999px rgba(255,255,255,.02);
+    }
+    input:focus, select:focus{border-color:#6f7dff; box-shadow:0 0 0 4px rgba(111,125,255,.15)}
+
+    .cta{display:flex; gap:12px; align-items:center; margin-top:12px}
+    .btn{
+      background:linear-gradient(135deg, var(--accent), var(--accent2)); border:0; cursor:pointer;
+      text-align:center; padding:14px 18px; border-radius:14px; font-weight:800; letter-spacing:.2px;
+      box-shadow:0 10px 24px rgba(0, 224, 255, .25), 0 4px 10px rgba(124,92,255,.25);
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn-ghost{background:transparent; border:1px dashed var(--card-border); font-weight:700; cursor:pointer}
+
+    .result{
+      display:none; margin-top:16px; border-radius:20px; padding:20px; position:relative; overflow:hidden;
+      border:1px solid var(--card-border);
+    }
+    .result.show{display:block}
+    .r-top{display:flex; align-items:center; gap:14px}
+    .badge{font-size:40px; line-height:1}
+    .name{font-size:28px; font-weight:800}
+    .range{color:var(--muted); font-size:14px}
+    .chips{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+    .chip{background:var(--chip); border:1px solid var(--card-border); padding:8px 12px; border-radius:999px; font-weight:600; font-size:12px}
+    .desc{margin-top:12px; color:#d8d8ff; line-height:1.6}
+
+    .side{display:grid; gap:24px}
+
+    .facts{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px}
+    .fact{
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid var(--card-border); border-radius:16px; padding:14px; min-height:96px
+    }
+    .fact h4{margin:0 0 6px; font-size:13px; color:var(--muted); letter-spacing:.2px}
+    .fact p{margin:0; font-weight:700; font-size:18px}
+    @media (max-width:520px){.facts{grid-template-columns:1fr}}
+
+    .footer{max-width:1100px;margin:24px auto 60px; padding:0 20px; color:var(--muted); text-align:center; font-size:13px}
+
+    .fade-in{animation:fade .4s ease both}
+    @keyframes fade{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  </style>
+</head>
+<body>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  <header>
+    <h1 class="title">Find Your Zodiac Sign ✨</h1>
+    <p class="subtitle">Enter your birthday and discover your sun sign, element, ruling modality, and signature traits — wrapped in a silky, star‑kissed UI.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Enter your birth date</h2>
+      <div class="grid">
+        <div>
+          <label for="birthdate">Birthday</label>
+          <input id="birthdate" type="date" max="9999-12-31" />
+        </div>
+        <div>
+          <label for="name">Your name (optional)</label>
+          <input id="name" type="text" placeholder="e.g., Muiz" />
+        </div>
+      </div>
+      <div class="cta">
+        <button id="checkBtn" class="btn">Reveal My Sign</button>
+        <button id="shareBtn" class="btn-ghost" title="Copy result to clipboard">Share</button>
+      </div>
+
+      <div id="result" class="result fade-in" aria-live="polite"></div>
+    </section>
+
+    <aside class="side">
+      <section class="card">
+        <h2>About Western Sun Signs</h2>
+        <p class="desc">Western astrology assigns one of twelve zodiac signs based on the Sun’s position on your date of birth. Each sign corresponds to a date range, an element (Fire, Earth, Air, Water), and a modality (Cardinal, Fixed, Mutable) that influence its style and vibe.</p>
+      </section>
+
+      <section class="card">
+        <h2>Elements & Modalities</h2>
+        <div class="facts">
+          <div class="fact"><h4>Elements</h4><p>🔥 Fire · 🌍 Earth · 🌬️ Air · 💧 Water</p></div>
+          <div class="fact"><h4>Modalities</h4><p>Cardinal · Fixed · Mutable</p></div>
+          <div class="fact"><h4>Fire Signs</h4><p>Aries · Leo · Sagittarius</p></div>
+          <div class="fact"><h4>Water Signs</h4><p>Cancer · Scorpio · Pisces</p></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer">Design by Ayomide<code></code></footer>
+
+  <script>
+    // Zodiac dataset with date ranges and metadata
+    const ZODIAC = [
+      { key:"capricorn", name:"Capricorn", emoji:"♑️", start:[12,22], end:[1,19], element:"Earth", modality:"Cardinal", color:"#a39ad6", traits:["Ambitious","Practical","Disciplined"], desc:"Grounded and goal‑oriented, Capricorns thrive on structure and slow‑burn success." },
+      { key:"aquarius", name:"Aquarius", emoji:"♒️", start:[1,20], end:[2,18], element:"Air", modality:"Fixed", color:"#73d3ff", traits:["Visionary","Independent","Humanitarian"], desc:"Original thinkers who love future‑minded ideas, community, and quirky authenticity." },
+      { key:"pisces", name:"Pisces", emoji:"♓️", start:[2,19], end:[3,20], element:"Water", modality:"Mutable", color:"#9bd4ff", traits:["Empathic","Imaginative","Intuitive"], desc:"Dreamy empaths with poetic hearts and ocean‑deep creativity." },
+      { key:"aries", name:"Aries", emoji:"♈️", start:[3,21], end:[4,19], element:"Fire", modality:"Cardinal", color:"#ff857a", traits:["Bold","Energetic","Initiator"], desc:"Trailblazing do‑ers who live for firsts, challenges, and honest momentum." },
+      { key:"taurus", name:"Taurus", emoji:"♉️", start:[4,20], end:[5,20], element:"Earth", modality:"Fixed", color:"#9fe27d", traits:["Reliable","Sensual","Patient"], desc:"Steady builders who value comfort, loyalty, and tangible beauty." },
+      { key:"gemini", name:"Gemini", emoji:"♊️", start:[5,21], end:[6,20], element:"Air", modality:"Mutable", color:"#ffd36e", traits:["Curious","Witty","Adaptable"], desc:"Social butterflies powered by questions, stories, and playful duality." },
+      { key:"cancer", name:"Cancer", emoji:"♋️", start:[6,21], end:[7,22], element:"Water", modality:"Cardinal", color:"#7fd0ff", traits:["Nurturing","Protective","Intuitive"], desc:"Soft‑armored caretakers who defend their people and their peace." },
+      { key:"leo", name:"Leo", emoji:"♌️", start:[7,23], end:[8,22], element:"Fire", modality:"Fixed", color:"#ffb86b", traits:["Radiant","Loyal","Confident"], desc:"Solar‑powered leaders who glow when creating and being celebrated." },
+      { key:"virgo", name:"Virgo", emoji:"♍️", start:[8,23], end:[9,22], element:"Earth", modality:"Mutable", color:"#a9ffb0", traits:["Helpful","Precise","Analytical"], desc:"Craft‑detail champs who improve everything they touch, kindly and cleverly." },
+      { key:"libra", name:"Libra", emoji:"♎️", start:[9,23], end:[10,22], element:"Air", modality:"Cardinal", color:"#c7b6ff", traits:["Charming","Diplomatic","Aesthetic"], desc:"Harmony‑seekers drawn to balance, fairness, and gorgeous design." },
+      { key:"scorpio", name:"Scorpio", emoji:"♏️", start:[10,23], end:[11,21], element:"Water", modality:"Fixed", color:"#b38cff", traits:["Intense","Loyal","Transformative"], desc:"Depth divers who embrace truth, power, and phoenix‑level rebirth." },
+      { key:"sagittarius", name:"Sagittarius", emoji:"♐️", start:[11,22], end:[12,21], element:"Fire", modality:"Mutable", color:"#ffc87a", traits:["Adventurous","Philosophic","Honest"], desc:"Wild‑hearted explorers chasing meaning, freedom, and big horizons." },
+    ];
+
+    function md(mm, dd){ return mm*100 + dd }
+
+    function getZodiacByDate(date){
+      const d = new Date(date);
+      if (isNaN(d)) return null;
+      const m = d.getUTCMonth() + 1; // 1-12
+      const day = d.getUTCDate();
+      const code = md(m, day);
+      // Handle Capricorn wrap specially; then linear scan
+      for (const z of ZODIAC){ /* placeholder */ }
+      // Check each sign inclusive of endpoints
+      for (const z of ZODIAC){
+        const [sm, sd] = z.start; const [em, ed] = z.end;
+        const startCode = md(sm, sd); const endCode = md(em, ed);
+        if (startCode <= endCode){
+          if (code >= startCode && code <= endCode) return z;
+        } else { // wraps year-end (Capricorn)
+          if (code >= startCode || code <= endCode) return z;
+        }
+      }
+      return null;
+    }
+
+    function paintResult(z, person){
+      const el = document.getElementById('result');
+      if (!z){ el.classList.remove('show'); el.textContent=''; return }
+      el.classList.add('show');
+      const gradient = `linear-gradient(135deg, ${z.color}22, transparent)`;
+      el.style.background = `linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)), ${gradient}`;
+
+      const nameLine = person ? `<div class="range">for <strong>${escapeHtml(person)}</strong></div>` : '';
+      el.innerHTML = `
+        <div class="r-top">
+          <div class="badge">${z.emoji}</div>
+          <div>
+            <div class="name">${z.name}</div>
+            <div class="range">${fmtRange(z.start, z.end)}</div>
+            ${nameLine}
+          </div>
+        </div>
+        <div class="chips">${[z.element+" Element", z.modality+" Modality", ...z.traits]
+          .map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+        <p class="desc">${z.desc}</p>
+      `;
+    }
+
+    function fmtRange(start, end){
+      return `${monthName(start[0])} ${start[1]} – ${monthName(end[0])} ${end[1]}`;
+    }
+    function monthName(m){ return new Date(2000, m-1, 1).toLocaleString(undefined,{month:'long'}) }
+
+    function escapeHtml(s){
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]))
+    }
+
+    // Share: copy simple summary
+    async function share(){
+      const el = document.getElementById('result');
+      if (!el.classList.contains('show')) return;
+      const text = el.innerText.trim();
+      try{ await navigator.clipboard.writeText(text); flash('Copied to clipboard!') }
+      catch{ flash('Copied (fallback): select and copy.') }
+    }
+
+    function flash(msg){
+      const n = document.createElement('div');
+      n.textContent = msg;
+      n.style.position='fixed'; n.style.left='50%'; n.style.top='20px'; n.style.transform='translateX(-50%)';
+      n.style.padding='10px 14px'; n.style.background='rgba(0,0,0,.6)'; n.style.color='white'; n.style.borderRadius='10px';
+      n.style.backdropFilter='blur(6px)'; n.style.zIndex=99; n.style.border='1px solid rgba(255,255,255,.15)';
+      document.body.appendChild(n); setTimeout(()=>{n.remove()}, 1600);
+    }
+
+    
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      const date = document.getElementById('birthdate').value;
+      const name = document.getElementById('name').value.trim();
+      const z = getZodiacByDate(date);
+      paintResult(z, name);
+    });
+    document.getElementById('shareBtn').addEventListener('click', share);
+
+    
+    ['birthdate','name'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if(e.key==='Enter'){ document.getElementById('checkBtn').click(); }
+      })
+    });
+  </script>
+</body>
+</html>

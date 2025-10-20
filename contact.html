@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | Muiz Oniyide</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="loader"><div class="spinner"></div></div>
+
+  <nav>
+    <ul>
+      <li><a href="index.html">Home </a></li>
+      <li><a href="about.html">About Me</a></li>
+      <li><a href="projects.html">Projects</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section class="contact-container">
+    <!-- Left: Form -->
+    <div class="contact-form">
+      <h2>Get in Touch</h2>
+      <form id="contact-form" action="https://formspree.io/f/mldpvlyo" method="POST">
+        <input type="text" name="name" placeholder="Your Name" required>
+        <input type="email" name="email" placeholder="Your Email" required>
+        <textarea name="message" rows="6" placeholder="Your Message" required></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+
+    <!-- Right: Info -->
+    <div class="contact-info">
+      <h2>Contact Info</h2>
+
+      <div class="info-card">
+        <h3>Email</h3>
+        <p>oniyidemuiz608@gmail.com</p>
+        <p>oniyidemuiz7@gmail.com</p>
+      </div>
+
+      <div class="info-card">
+        <h3>Phone</h3>
+        <p>+234 911 522 4990</p>
+      </div>
+
+      <div class="info-card">
+        <h3>Socials</h3>
+        <p><a href="https://github.com/ceezer2006" target="_blank">Github: ceezer2006</a></p>
+        <p><a href="https://www.instagram.com/aethergraphicsdesign" target="_blank">Instagram: Aether Graphics</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Popup for Success/Error Message -->
+  <div id="popup" class="popup">
+    <div class="popup-content" id="popup-message"></div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
